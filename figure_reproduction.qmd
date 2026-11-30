@@ -1,0 +1,720 @@
+---
+title: "Characterizing the Nepenthes metacollection reveals barriers to coordinated ex situ conservation"
+subtitle: "Figure reproduction and supporting data"
+author:
+  - name: "Olivia G. Murrell"
+    orcid: "0000-0002-2765-2661"
+date-modified: last-modified
+date-format: "D MMMM YYYY, HH:mm"
+format:
+  html:
+    toc: true
+    number-sections: false
+    embed-resources: true
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+## Introduction
+
+This document provides the code and instructions required to reproduce Figures 1-5 of the associated manuscript using archived aggregated data.
+
+Original institutional collection records are subject to third-party ownership and data-sharing restrictions and are not included in this repository. The datasets provided here contain only the aggregated data required to reproduce the figures.
+
+**Figure 1** was produced in QGIS, and **Figures 2-5** were produced in R. Species-level representation and conservation assessment data are provided separately in the `supplementary-data` directory.
+
+**Output is deposited in `results`.**
+
+## Install packages and load data
+
+The following R packages are required to reproduce Figures 2-5.
+
+```{r}
+# use install.packages() to install any needed packages before running the following:
+library(dplyr)
+library(tidyr)
+library(stringr)
+library(ggplot2)
+library(patchwork)
+library(circlize)
+library(ragg)
+```
+
+Create output directory and create function for reading figure datasets:
+
+```{r}
+dir.create("results", showWarnings = FALSE)
+
+# Read figure datasets from the figure-data directory to avoid repeated file paths and machine-specific directories
+read_figure <- function(name) {
+  read.csv(file.path("figure-data", name), stringsAsFactors = FALSE)
+}
+```
+
+## Figure 1: Geographic distribution and sampling coverage
+
+Figure 1 was produced in QGIS (v3.44.15) using institutional location data, native distribution data from the World Checklist of Vascular Plants (WCVP version 16), and Level 3 botanical countries from the World Geographical Scheme for Recording Plant Distributions (WGSRPD).
+
+### Institutional locations
+
+`figure-data/figure1_institution_locations.csv` - The institutional location dataset includes all 81 contributing institutions, of which 79 were represented in the living metacollection analysis.
+
+### Native distribution and species richness
+
+Native species richness was calculated as the number of accepted non-hybrid species recorded as native within each botanical country. No introduced distributions were identified among the accepted non-hybrid species in the WCVP records examined.
+
+The code used to generate the native distribution and species richness datasets is provided below but is not executed automatically when rendering this document. Reproducing the original spatial layers requires WCVP version 16 (June 2026) and the corresponding geographic resources. The resulting spatial datasets are included in the repository for direct use in QGIS.
+
+```{r}
+#| label: native-setup
+#| eval: false
+
+library(sf)
+library(rWCVP)
+library(rWCVPdata)
+
+# Load in species data from supplementary data folder
+nepenthes_species <- read.csv("supplementary-data/supplementary_species_data_revised.csv") %>%
+  select(plant_name_id = wcvp_accepted_plant_name_id,
+         taxon_name = wcvp_accepted_name)
+```
+
+Retrieve native distribution records from WCVP
+
+```{r}
+#| label: native-distribution
+#| eval: false
+
+## Generate native distribution polygons for the genus
+nepenthes_native <- rWCVP::wcvp_distribution("Nepenthes", 
+                                             taxon_rank = "genus",
+                                             native = TRUE, 
+                                             introduced = FALSE,
+                                             extinct = FALSE,
+                                             location_doubtful = FALSE)
+
+# Export native distribution polygons for GIS
+nepenthes_native <- nepenthes_native %>%
+  st_transform(4326)
+
+st_write(nepenthes_native, "figure-data/nepenthes_native_WCVP.geojson",
+         delete_dsn = TRUE)
+```
+
+Native species richness
+
+```{r}
+#| label: native-richness
+#| eval: false
+
+# Extract native distribution records for accepted species
+nepenthes_distributions <- rWCVPdata::wcvp_distributions %>%
+  filter(introduced == 0, extinct == 0, location_doubtful == 0) %>%
+  inner_join(nepenthes_species, by = "plant_name_id")
+
+# Calculate native species richness by botanical country
+nepenthes_richness <- nepenthes_distributions %>%
+  distinct(plant_name_id, area_code_l3) %>%
+  count(area_code_l3, name = "native_species_richness") %>%
+  arrange(desc(native_species_richness))
+
+nepenthes_richness
+```
+
+Checking for introduced species
+
+```{r}
+#| label: introduced-distributions
+#| eval: false
+
+# Check for introduced distributions among accepted species
+intro_species <- rWCVPdata::wcvp_distributions %>%
+  filter(introduced == 1) %>%
+  inner_join(nepenthes_species, by = "plant_name_id")
+
+intro_species
+# No introduced distributions recorded for accepted species
+```
+
+Join species richness to the spatial data
+
+```{r}
+#| label: native-spatial-join
+#| eval: false
+
+# Join species richness to botanical country polygons
+nepenthes_native_richness <- nepenthes_native %>%
+  left_join(nepenthes_richness, by = c("LEVEL3_COD" = "area_code_l3"))
+```
+
+Validate
+
+```{r}
+#| label: native-validation
+#| eval: false
+
+# Check that both datasets contain the same botanical countries
+setequal(nepenthes_native$LEVEL3_COD, nepenthes_richness$area_code_l3)
+
+# Check for missing richness values
+sum(is.na(nepenthes_native_richness$native_species_richness))
+
+# Check regional richness
+nepenthes_native_richness %>%
+  st_drop_geometry() %>%
+  select(LEVEL3_NAM, LEVEL3_COD, native_species_richness) %>%
+  arrange(desc(native_species_richness))
+```
+
+Export the richness polygons for use in QGIS
+
+```{r}
+#| label: native-export
+#| eval: false
+
+# Export native species richness polygons
+nepenthes_native_richness %>%
+  st_transform(4326) %>%
+  st_write("figure-data/nepenthes_native_richness_WCVP.geojson", 
+           delete_dsn = TRUE)
+```
+
+### Map production in QGIS
+
+The archived spatial datasets and institutional location data were imported into QGIS (v3.44.15), together with Natural Earth country boundaries. The Natural Earth country boundary dataset is included in the repository to enable reproduction of the map without additional downloads. Natural Earth data are in the public domain.
+
+The global map (**Figure 1A**) used the Equal Earth projection (EPSG:8857), while the regional map (**Figure 1B**) used the WGS 84 geographic coordinate reference system (EPSG:4326).
+
+The QGIS project, including layer symbology and the print layout used to produce **Figure 1**, is provided in the `mapping` directory.
+
+To reproduce **Figure 1**, open `mapping/figure1_nepenthes_metacollection_map.qgz` in QGIS and export the saved print layout.
+
+## Figure 2: Species representation and hybrid ancestry
+
+**Figure 2** displays the 15 most prevalent *Nepenthes* species in the surveyed ex situ collections, ranked by the number of non-hybrid living records. Bars indicate the number of non-hybrid records and hybrid records in which each species occurs as a reported ancestral component. Individual hybrid records may contribute to the counts of multiple species, but repeated occurrences of the same ancestral species within a record are counted only once.
+
+**Load data**
+
+```{r}
+#| label: figure2-data
+
+# Read in Figure 2 data
+fig2_top15 <- read_figure("figure2_species_prevalence.csv")
+
+# Arrange and set to break ties alphabetically
+fig2_top15 <- fig2_top15 %>%
+  arrange(desc(species_records), species)
+```
+
+**Format data for plotting**
+
+```{r}
+#| label: figure2-plot-data
+
+# Reshape data for stacked bar chart
+fig2_long <- fig2_top15 %>%
+  pivot_longer(cols = c(species_records, hybrid_records),
+               names_to = "record_type",
+               values_to = "n_records") %>%
+  # Reverse factor levels to display the most prevalent species at the top
+  mutate(species = factor(species, 
+                          levels = rev(fig2_top15$species)),
+         # Set stacking order
+         record_type = factor(record_type, 
+                              levels = c("species_records", "hybrid_records")))
+```
+
+**Create plot**
+
+```{r}
+#| label: figure2-plot
+
+fig2 <- ggplot(fig2_long, 
+               aes(x = species, y = n_records, fill = record_type)) +
+  geom_col(color = "white",
+           linewidth = 0.2,
+           width = 0.8,
+           position = position_stack(reverse = TRUE)) +
+  coord_flip() +
+  # Remember the axes are now flipped
+  scale_fill_manual(values = c("hybrid_records" = "#c2b9f9", 
+                               "species_records" = "#695ec1"),
+                    breaks = c("species_records", "hybrid_records"),
+                    labels = c("Non-hybrid records", "Hybrid ancestry records")) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.04))) +
+  labs(x = NULL, 
+       y = "Number of living records", 
+       fill = NULL) +
+  theme_classic(base_size = 9) +
+  theme(axis.text.y = element_text(face = "italic", size = 9),
+        axis.text.x = element_text(size = 8),
+        axis.title.x = element_text(size = 9),
+        axis.ticks.y = element_blank(),
+        legend.position = "bottom",
+        legend.direction = "horizontal",
+        legend.text = element_text(size = 8),
+        panel.grid.major.x = element_line(color = "grey90", linewidth = 0.25),
+        plot.margin = margin(3, 3, 3, 3)) +
+  guides(fill = guide_legend(nrow = 1))
+
+fig2
+```
+
+**Export figure**
+
+```{r}
+#| label: figure2-export
+
+ggsave("results/figure2.tiff", plot = fig2, 
+       device = ragg::agg_tiff, 
+       width = 7.25, height = 5,units = "in", dpi = 600, compression = "lzw")
+
+ggsave("results/figure2.pdf", plot = fig2, 
+       width = 7.25, height = 5, units = "in")
+```
+
+## Figure 3: Conservation status and taxonomic representation
+
+**Figure 3** Conservation assessment categories of *Nepenthes* based on assessments from the IUCN Red List and Cross et al. (2020). Pie charts show the proportional representation of conservation assessment categories among (**A**) non-hybrid living records in the metacollection (n = 2,264), (**B**) species represented by non-hybrid living records in the metacollection (n = 151), and (**C**) accepted non-hybrid species across the genus (n = 205).
+
+CR = Critically Endangered, EN = Endangered, VU = Vulnerable, NT = Near Threatened, LC = Least Concern, DD = Data Deficient, CD = Conservation Dependent (legacy category), and NE = no matched assessment in either reference source.
+
+**Load data**
+
+```{r}
+#| label: figure3-data
+
+## Read in Figure 3 data
+# 3A - Non-hybrid living records in the metacollection
+fig3a_records <- read_figure("figure3a_records.csv")
+
+# 3B - Species represented by non-hybrid living records
+fig3b_species <- read_figure("figure3b_species.csv")
+
+# 3C - Accepted non-hybrid species across the genus
+fig3c_genus <- read_figure("figure3c_genus.csv")
+```
+
+**Set color palette for threat categories**
+
+```{r}
+#| label: figure3-category-format
+
+# Set color palette
+iucn_palette <- c(
+  "CR" = "#CC3311",
+  "EN" = "#EE7733",
+  "VU" = "#EECF55",
+  "NT" = "#88CCEE",
+  "LC" = "#228833",
+  "DD" = "#777777",
+  "NE" = "#DDDDDD",
+  "CD" = "#AA4499")
+
+# Set the order of threat categories for display
+category_order <- c("CR", "EN", "VU", "NT", "LC", "DD", "NE", "CD")
+```
+
+**Format data for plotting**
+
+Add a column to each dataset calculating percent representation of each category and set the color of those percent labels on the final pie chart so that the text is readable on each of the category colors.
+
+```{r}
+#| label: figure3-plot-data
+
+# Figure 3A
+fig3a_plot_data <- fig3a_records %>%
+  mutate(figure_category = factor(figure_category, levels = category_order),
+         percent_label = if_else(percent >= 3, paste0(round(percent, 1), "%"), NA_character_),
+         label_color = if_else(figure_category %in% c("CR", "LC", "CD"), "white", "black"))
+
+# Figure 3B
+fig3b_plot_data <- fig3b_species %>%
+  mutate(figure_category = factor(figure_category, levels = category_order),
+         percent_label = if_else(percent >= 3, paste0(round(percent, 1), "%"), NA_character_),
+         label_color = if_else(figure_category %in% c("CR", "LC", "CD"), "white", "black"))
+
+# Figure 3C
+fig3c_plot_data <- fig3c_genus %>%
+  mutate(figure_category = factor(figure_category, levels = category_order),
+         percent_label = if_else(percent >= 3, paste0(round(percent, 1), "%"), NA_character_),
+         label_color = if_else(figure_category %in% c("CR", "LC", "CD"), "white", "black"))
+```
+
+**Create plots**
+
+```{r}
+#| label: figure3-plots
+
+# Figure 3A
+fig3a <- ggplot(fig3a_plot_data, aes(x = 1, y = n_records, fill = figure_category)) +
+  geom_col(width = 1, colour = "white", linewidth = 0.4) +
+  geom_text(aes(x = 1.2, # Position percentage labels slightly outward from the center
+                label = percent_label,
+                colour = label_color,
+                group = figure_category),
+            position = position_stack(vjust = 0.5),
+            size = 2.5,
+            na.rm = TRUE,
+            show.legend = FALSE) +
+  coord_polar(theta = "y", start = -pi/2) + # Convert stacked bar to pie chart
+  scale_colour_identity() +
+  scale_fill_manual(values = iucn_palette, 
+                    limits = category_order, drop = FALSE) +
+  labs(title = "A. Non-hybrid records", 
+       fill = "Conservation status") +
+  theme_void(base_size = 11) +
+  theme(plot.title = element_text(size = 9, face = "bold", hjust = 0),
+        legend.text = element_text(size = 8),
+        legend.key.size = grid::unit(3.5, "mm"),
+        legend.position = "bottom")
+
+fig3a
+
+# Figure 3B
+fig3b <- ggplot(fig3b_plot_data, aes(x = 1, y = n_species, fill = figure_category)) +
+  geom_col(width = 1, colour = "white", linewidth = 0.4) +
+  geom_text(aes(x = 1.2,
+                label = percent_label,
+                colour = label_color,
+                group = figure_category),
+            position = position_stack(vjust = 0.5),
+            size = 2.5,
+            na.rm = TRUE,
+            show.legend = FALSE) +
+  coord_polar(theta = "y", start = -pi/2) +
+  scale_colour_identity() +
+  scale_fill_manual(values = iucn_palette, 
+                    limits = category_order, drop = FALSE) +
+  labs(title = "B. Species held", 
+       fill = "Conservation status") +
+  theme_void(base_size = 11) +
+  theme(plot.title = element_text(size = 9, face = "bold", hjust = 0),
+        legend.text = element_text(size = 8),
+        legend.key.size = grid::unit(3.5, "mm"), 
+        legend.position = "bottom")
+fig3b
+
+# Figure 3C
+fig3c <- ggplot(fig3c_plot_data, aes(x = 1, y = n_species, fill = figure_category)) +
+  geom_col(width = 1, colour = "white", linewidth = 0.4) +
+  geom_text(aes(x = 1.2,
+                label = percent_label,
+                colour = label_color,
+                group = figure_category),
+            position = position_stack(vjust = 0.5),
+            size = 2.5,
+            na.rm = TRUE,
+            show.legend = FALSE) +
+  coord_polar(theta = "y", start = -pi/2) +
+  scale_colour_identity() +
+  scale_fill_manual(values = iucn_palette, 
+                    limits = category_order, drop = FALSE) +
+  labs(title = "C. Entire genus", 
+       fill = "Conservation status") +
+  theme_void(base_size = 11) +
+  theme(plot.title = element_text(size = 9, face = "bold", hjust = 0),
+        legend.text = element_text(size = 8),
+        legend.key.size = grid::unit(3.5, "mm"), 
+        legend.position = "bottom")
+
+fig3c
+```
+
+Combine pie charts into one three-paneled figure.
+
+```{r}
+#| label: figure3-combine-pies
+
+# Combine pie charts and format legend
+fig3_combined <- (fig3a | fig3b | fig3c) +
+  plot_layout(ncol = 3, guides = "collect") &
+  theme(legend.position = "bottom", legend.title = element_blank()) &
+  guides(fill = guide_legend(nrow = 1))
+
+fig3_combined
+
+# Adjust margins
+fig3_formatted <- fig3_combined &
+  theme(plot.margin = margin(2, 2, 2, 2),
+        legend.margin = margin(0, 0, 0, 0),
+        legend.box.margin = margin(0, 0, 0, 0))
+
+fig3_formatted
+```
+
+Export plots
+
+```{r}
+#| label: figure3-export
+
+ggsave("results/figure3.tiff", plot = fig3_formatted, 
+       width = 7.25, height = 3, units = "in", dpi = 600, compression = "lzw", 
+       bg = "white")
+
+ggsave("results/figure3.pdf", plot = fig3_formatted,
+       width = 7.25, height = 3, units = "in")
+```
+
+## Figure 4: Representation of threatened species
+
+**Figure 4** displays the representation of threatened *Nepenthes* species in the surveyed ex situ collections, expressed as the number of non-hybrid living records per species. Colors indicate conservation assessment categories based on assessments from the IUCN Red List and Cross et al. (2020). The dashed line indicates 20 living records; 52 of the 61 represented threatened species (85.2%) are represented by fewer than 20 records.
+
+CR = Critically Endangered, EN = Endangered, and VU = Vulnerable.
+
+**Load data**
+
+```{r}
+#| label: figure4-data
+
+# Read in Figure 4 data
+fig4_data <- read_figure("figure4_threatened_species.csv")
+```
+
+**Format data for plotting**
+
+Using the `stringr` package, isolate the species name from the genus name for plot labeling. Set the species label order to reflect the descending number of records, and set the IUCN category levels.
+
+```{r}
+#| label: figure4-plot-data
+
+# Format data for plotting
+fig4_plot_data <- fig4_data %>%
+  arrange(n_records, desc(species)) %>%
+  mutate(species_label = stringr::str_remove(species, "^Nepenthes "),
+         species_label = factor(species_label, levels = species_label),
+         category = factor(category, levels = c("CR", "EN", "VU")))
+```
+
+**Create plot**
+
+```{r}
+#| label: figure4-plot
+
+fig4 <- ggplot(fig4_plot_data, aes(x = species_label, y = n_records, fill = category)) +
+  geom_col(width = 0.8) +
+  geom_hline(yintercept = 20,
+             linetype = "dashed", colour = "grey40", # Add line indicating where n_records = 20
+             linewidth = 0.4) +
+  coord_flip() +
+  # Remember the axes are now flipped
+  scale_y_continuous(expand = expansion(mult = c(0, 0.04))) +
+  scale_x_discrete(expand = expansion(add = c(0.6, 2.0))) +
+  scale_fill_manual(values = iucn_palette[c("CR", "EN", "VU")],
+                    name = NULL) +
+  labs(x = NULL, y = "Number of living records") +
+  annotate("text", 
+           x = nrow(fig4_plot_data) + 1.5, # Position the line label above the top bar
+           y = 20.5,
+           label = "20-record reference line", 
+           hjust = 0, size = 2.6, colour = "grey30") +
+  theme_classic(base_size = 9) +
+  theme(axis.text.x = element_text(size = 8),
+        axis.text.y = element_text(size = 7, face = "italic"),
+        plot.subtitle = element_text(size = 9, margin = margin(b = 8)),
+        legend.position = "bottom",
+        plot.margin = margin(5, 5, 5, 5),
+        panel.grid.major.x = element_line(colour = "grey90", linewidth = 0.25),
+        panel.grid.major.y = element_blank(),
+        panel.grid.minor = element_blank())
+
+fig4
+```
+
+**Export plot**
+
+```{r}
+#| label: figure4-export
+ggsave("results/figure4.pdf", plot = fig4,
+       width = 7.25, height = 9, units = "in", bg = "white")
+
+ggsave("results/figure4.tiff", plot = fig4, device = "tiff",
+       width = 7.25, height = 9, units = "in", dpi = 600,
+       compression = "lzw", bg = "white")
+```
+
+## Figure 5: Pairwise hybrid species combinations
+
+**Figure 5** is a chord diagram depicting pairwise species combinations in the reported ancestry of *Nepenthes* hybrids in the surveyed ex situ collections. The diagram includes 719 hybrid records containing exactly two ancestral species entries corresponding to two distinct species, representing 214 combinations involving 82 species. Chord widths are proportional to the number of records containing each species combination. The 15 species occurring most frequently in these records are colored and labeled; remaining species are shown in grey.
+
+**Load data**
+
+```{r}
+#| label: figure5-data
+
+# Read in Figure 5 data
+fig5_links <- read_figure("figure5_hybrid_pairs.csv")
+```
+
+**Subset data and set color palettes**
+
+To determine which species will be highlighted in color on the final chord diagram, first find the total number of records for each unique species, then select the top 15 species to be highlighted.
+
+```{r}
+#| label: figure5-plot-data-and-color-palette
+
+# Summarize the number of total records per species
+sector_totals <- bind_rows(fig5_links %>% transmute(species = from, count),
+                           fig5_links %>% transmute(species = to, count)) %>%
+  group_by(species) %>%
+  summarise(total_records = sum(count), .groups = "drop") %>%
+  arrange(desc(total_records), species)
+
+# Set top 15 species
+top_species <- sector_totals %>%
+  slice_head(n = 15) %>%
+  pull(species)
+
+# Set palette for top 15 (highlighted) species
+top_species_palette <- c("#0072B2", "#E69F00", "#009E73", "#CC79A7", "#56B4E9", "#D55E00", 
+                         "#F0E442", "#595959", "#882255", "#44AA99", "#AA4499", "#DDCC77", 
+                         "#332288", "#117733", "#CC6677")
+
+# Create a vector of all unique species names
+all_species <- unique(c(fig5_links$from, fig5_links$to))
+
+# Set color to grey for all species sections
+sector_colors <- setNames(rep("grey80", length(all_species)), all_species)
+
+# Replace the grey color with top_species_palette for the top 15 species
+sector_colors[top_species] <- rep(top_species_palette , length.out = length(top_species))
+```
+
+**Create plot and export**
+
+Unlike the ggplot2 figures, the chord diagram is drawn directly to a graphics device. Here, the diagram is drawn to separate TIFF and PDF devices to generate both raster and vector versions.
+
+```{r}
+#| label: figure5-plot-and-tiff-export
+
+# Reminder that these packages are needed for this plot:
+# library(circlize)
+# library(ragg)
+
+# Reset circular plotting state
+circos.clear()
+
+# Open TIFF graphics device
+ragg::agg_tiff(filename = "results/figure5.tiff",
+               width = 7.25, height = 7.25,
+               units = "in", res = 600, compression = "lzw",
+               background = "white")
+
+# Set chord diagram parameters
+circos.par(canvas.xlim = c(-1.15, 1.15),
+           canvas.ylim = c(-1.15, 1.15),
+           gap.degree = 0.5)
+
+# Create chord diagram
+chordDiagram(fig5_links,
+             order = names(sector_colors),
+             annotationTrack = "grid",
+             preAllocateTracks = list(track.height = 0.12),
+             grid.col = sector_colors,
+             transparency = 0.45)
+
+# Add species labels for top 15
+circos.track(track.index = 1,
+             panel.fun = function(x, y) {
+               # Retrieve the species name for the current sector
+               this_species <- CELL_META$sector.index
+               
+               # Only label the sector if it represents one of the top 15 species
+               if (this_species %in% top_species) {
+                 circos.text(CELL_META$xcenter,
+                             CELL_META$ylim[1],
+                             this_species,
+                             facing = "clockwise",
+                             niceFacing = TRUE,
+                             adj = c(0, 0.5),
+                             cex = 0.7)
+               }
+             }, bg.border = NA)
+
+# Reset circular plotting state and close graphics device
+circos.clear()
+dev.off()
+```
+
+```{r}
+#| label: figure5-plot-and-pdf-export
+
+# Reset circular plotting state
+circos.clear()
+
+# Open PDF graphics device
+pdf(file = "results/figure5.pdf",
+    width = 7.25, height = 7.25, bg = "white")
+
+# Set chord diagram parameters
+circos.par(canvas.xlim = c(-1.4, 1.4),
+           canvas.ylim = c(-1.4, 1.4),
+           gap.degree = 0.5)
+
+# Create chord diagram
+chordDiagram(fig5_links,
+             order = names(sector_colors),
+             annotationTrack = "grid",
+             preAllocateTracks = list(track.height = 0.12),
+             grid.col = sector_colors,
+             transparency = 0.45)
+
+# Add species labels for top 15
+circos.track(track.index = 1,
+             panel.fun = function(x, y) {
+               # Retrieve the species name for the current sector
+               this_species <- CELL_META$sector.index
+               
+               # Only label the sector if it represents one of the top 15 species
+               if (this_species %in% top_species) {
+                 circos.text(CELL_META$xcenter,
+                             CELL_META$ylim[1],
+                             this_species,
+                             facing = "clockwise",
+                             niceFacing = TRUE,
+                             adj = c(0, 0.5),
+                             cex = 0.7)
+               }
+             }, bg.border = NA)
+
+# Reset circular plotting state and close graphics device
+circos.clear()
+dev.off()
+
+```
+
+## Data validation
+
+These checks ensure that the archived plotting files correspond to the values in the manuscript.
+
+```{r}
+#| label: data-validation
+
+stopifnot(nrow(fig2_top15) == 15, 
+          sum(fig3a_records$n_records) == 2264, 
+          sum(fig3b_species$n_species) == 151,
+          sum(fig3c_genus$n_species) == 205,
+          nrow(fig4_data) == 61,
+          sum(fig4_data$n_records) == 645,
+          sum(fig4_data$n_records < 20) == 52,
+          nrow(fig5_links) == 214,
+          sum(fig5_links$count) == 719,
+          length(all_species) == 82)
+```
+
+## Session information
+
+R and package versions used to render this document are reported below.
+
+```{r}
+#| label: session-information
+
+# If needed, retrieve the packages used in the species richness analysis
+# packageVersion("sf")
+# packageVersion("rWCVP")
+# packageVersion("rWCVPdata")
+
+sessionInfo()
+```
