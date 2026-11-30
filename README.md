@@ -1,25 +1,68 @@
-# Nepenthes metacollection — code and figure reproduction
+This repository contains figure reproduction code, aggregated plotting datasets, geographic data, and supplementary species-level data associated with the manuscript submitted to the _American Journal of Botany_.
 
-Deposit candidate, 24 November 2026. **Review before upload.** The aggregate data, reference data and geographic assets require appropriate redistribution permissions. This folder is not a completed public archive.
+Olivia G. Murrell
+omurrell.research@proton.me
 
-## Reproduce Figures 1–4
+## Repository contents
 
-Open `reproduce_figures_1_4.qmd` in RStudio/Quarto from the repository root and Render. It reads only the six CSV files in `figure_data/`, checks their counts, and writes PDF and 600 dpi LZW TIFF files to `results/`. It reproduces figure graphics from frozen aggregated inputs, not the upstream analysis. The full analysis file was successfully rendered in a clean R session by the author; the standalone file was subsequently rendered successfully by the author in a separate folder, and its rendered HTML records the aggregate plotting QA and export checks passing. File bytes can vary by system, fonts and graphics device.
+|File or directory|Description|
+|---|---|
+|`figure_reproduction.qmd`|Quarto document containing figure reproduction code and instructions|
+|`figure_reproduction.html`|Rendered figure reproduction document|
+|`figure-data/`|Aggregated datasets and spatial layers used to produce Figures 1–5|
+|`mapping/`|QGIS project and associated basemaps used to produce Figure 1|
+|`results/`|Exported manuscript figures|
+|`supplementary-data/`|Species-level representation and conservation assessment data|
 
-Required R packages: dplyr, tidyr, stringr, ggplot2, patchwork, circlize, ragg. Verified analysis environment: R 4.6.0; dplyr 1.2.1, tidyr 1.3.2, stringr 1.6.0, ggplot2 4.0.4, patchwork 1.3.2, circlize 0.4.18, ragg 1.5.2; macOS Tahoe 26.2, aarch64-apple-darwin23. Quarto is required for rendering; exact version for the figure render was not recorded here.
+## Reproducing the figures
 
-## Record-level analysis (authorized access only)
+### Figure 1
 
-`analysis/manuscript_figs_AJB_clean_session.qmd` is the verified analytical code, not a complete replay of historical data cleaning. Run a copy from the original private project root with its required input files. The two institutional RDS inputs and the record-level checkpoint are deliberately excluded. Do not publicly upload those files, or a rendered document containing confidential diagnostics. Reference inputs are listed in `analysis/README.md`. Access to restricted data must be agreed with the data owners and journal; no access guarantee is made.
+Figure 1 was produced in QGIS (v3.44.15). Open the QGIS project in the `mapping/` directory and export the saved print layout. The required institutional location data and native distribution and species richness layers are provided in the repository.
 
-## Tutorial
+The code used to prepare the native distribution and species richness layers is included in `figure_reproduction.qmd` but is not executed automatically. Reproducing these layers requires WCVP version 16 and the corresponding geographic resources.
 
-`tutorial/metacollection_cleaning_tutorial.qmd` is a worked example using synthetic data, with additional refinements beyond the original analysis. It is not the actual historical cleaning script, a validated universal workflow, or a formally validated Darwin Core Archive/PlantSearch upload. The revised source, matching rendered HTML, bibliography, synthetic output tables and attributed WCVP reference subset are included. See `tutorial/README.md` for dependencies.
+### Figures 2–5
 
-## Geographic map
+Figures 2–5 were produced in R (v4.6.0) using the following packages:
 
-`geographic_map/native_distribution_preparation.qmd` documents the distribution and richness steps. The QGIS project and frozen layers exist in the author's working files and have been reopened successfully. They are held back from this candidate pending clearance of layer redistribution and institutional coordinate disclosure. See `geographic_map/README.md` for the required files. The historical map-preparation script includes private-collection information and is not included.
+- dplyr (v1.2.1)
+    
+- tidyr (v1.3.2)
+    
+- stringr (v1.6.0)
+    
+- ggplot2 (v4.0.4)
+    
+- patchwork (v1.3.2)
+    
+- circlize (v0.4.18)
+    
+- ragg (v1.5.2)
+    
 
-## Data availability and rights
+Render `figure_reproduction.qmd` using Quarto to reproduce the figures. Figures are exported to the `results/` directory in TIFF and PDF formats.
 
-The aggregate tables represent records, not necessarily individual plants or genetically distinct founders. Underlying third-party institutional submissions and record-level derived data are restricted. The archive does not reproduce all upstream cleaning or mapping decisions independently. See `RIGHTS_AND_RELEASE.md` for verified source licences and remaining release checks. The repository is not yet cleared for public release. The final DOI and citation should be added once deposited.
+Full session information is provided in the rendered document.
+
+## Data availability
+
+Original institutional collection records are subject to third-party ownership and data-sharing restrictions and are not included in this repository.
+
+The archived datasets allow reproduction of the manuscript figures from aggregated data. Supplementary species-level data include representation in the sampled metacollection, documented provenance, sex, and conservation assessment information.
+
+## Citation
+
+Please cite the associated manuscript and the archived version of this repository when using these materials.
+
+## License and reuse
+
+This repository is provided to support scientific transparency and reproducibility of the associated manuscript. The authors permit use of their original materials for reproduction and verification of the reported figures.
+
+No blanket reuse license is currently applied to the repository as a whole. Third-party data and derived resources remain subject to their respective licensing terms and attribution requirements.
+
+Original institutional collection records are not distributed in this repository and remain subject to third-party ownership and data-sharing restrictions.
+
+For permissions concerning further reuse of the authors' original materials, please contact the corresponding author.
+
+Users wishing to reuse repository contents beyond personal research reference or manuscript evaluation should contact the corresponding author.
