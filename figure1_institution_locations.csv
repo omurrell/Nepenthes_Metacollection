@@ -1,0 +1,82 @@
+"Institution","Country","Latitude","Longitude","Coordinate_precision","included_in_living_analysis"
+"Cairns Botanic Gardens","Australia",-16.9000995,145.7504303,"Unverified point location",TRUE
+"Royal Botanic Gardens, Sydney","Australia",-33.8627694,151.215711,"Unverified point location",TRUE
+"Ghent Botanical Garden","Belgium",51.0359324,3.7232997,"Unverified point location",TRUE
+"Meise Botanic Garden","Belgium",50.928474,4.3264297,"Unverified point location",TRUE
+"Botanical Garden of Rio de Janeiro","Brazil",-22.9678602,-43.2251192,"Unverified point location",TRUE
+"Prague Botanic Garden","Czech Republic",50.1206183,14.416225,"Unverified point location",TRUE
+"Finnish Museum of Natural History","Finland",60.1758405,24.9448198,"Proxy site verified; collection location unconfirmed",TRUE
+"Conservatoire botanique national de Brest","France",48.4028872,-4.4481423,"Unverified point location",TRUE
+"Henri Gaussen Botanical Garden","France",43.5933239,1.4497242,"Unverified point location",TRUE
+"Jardin botanique Jean-Marie Pelt","France",48.6604479,6.1558963,"Unverified point location",TRUE
+"Muséum national d'Histoire naturelle/Jardin des Plantes de Paris","France",48.844036,2.3597321,"Unverified point location",TRUE
+"Berlin-Dahlem Botanical Garden and Botanical Museum","Germany",52.4554846,13.3022697,"Unverified point location",TRUE
+"Botanic Garden at Johannes Gutenberg University Mainz","Germany",49.9908652,8.240509,"Unverified point location",TRUE
+"Botanical Garden at Technical University Darmstadt","Germany",49.8688449,8.6802337,"Approximate - site verification needed",TRUE
+"Botanical Garden of the University of Osnabrück","Germany",52.2813598,8.0282217,"Unverified point location",TRUE
+"Herrenhausen Gardens","Germany",52.391088,9.6958797,"Unverified point location",TRUE
+"Palmengarten Frankfurt","Germany",50.1236712,8.6559598,"Unverified point location",TRUE
+"University of Bayreuth","Germany",49.9237258,11.5847211,"Unverified point location",TRUE
+"University of Bochum Botanic Garden","Germany",51.4422828,7.2671075,"Unverified point location",TRUE
+"University of Oldenburg Botanic Garden","Germany",53.1490137,8.1932879,"Unverified point location",TRUE
+"National Botanic Gardens of Ireland (Glasnevin)","Ireland",53.3722355,-6.2721469,"Unverified point location",TRUE
+"University of Siena Botanical Museum","Italy",43.3128271,11.330397,"Unverified point location",TRUE
+"Dunedin Botanic Garden","New Zealand",-45.8586385,170.5220725,"Unverified point location",TRUE
+"Pukekura Park","New Zealand",-39.0648343,174.0797393,"Unverified point location",TRUE
+"Bergen Botanical Garden","Norway",60.2497133,5.2632933,"Unverified point location",TRUE
+"University Botanic Gardens Ljubljana","Slovenia",46.0402888,14.5144507,"Unverified point location",TRUE
+"Jardín botánico Histórico La Concepción de Málaga","Spain",36.7624626,-4.426552,"Unverified point location",TRUE
+"Real Jardín Botánico Juan Carlos I","Spain",40.504167,-3.342071,"Unverified point location",TRUE
+"Bergius Botanical Garden","Sweden",59.3686361,18.046152,"Unverified point location",TRUE
+"Gothenburg Botanical Garden","Sweden",57.6801174,11.9540754,"Unverified point location",TRUE
+"Linnaean Gardens of Uppsala","Sweden",59.862382,17.6341591,"Approximate - site verification needed",TRUE
+"Bern, Botanical Garden of the University of Bern","Switzerland",46.952731,7.4448742,"Unverified point location",TRUE
+"Botanical Garden of the University of Basel","Switzerland",47.558858,7.581708,"Unverified point location",TRUE
+"Conservatoire et Jardin Botaniques de Genève","Switzerland",46.2293368,6.1475031,"Unverified point location",TRUE
+"Papiliorama","Switzerland",46.9893905,7.2002504,"Unverified point location",TRUE
+"University of Fribourg","Switzerland",46.7921759,7.1569068,"Unverified point location",TRUE
+"Hortus Botanicus Amsterdam","The Netherlands",52.366806,4.9077777,"Unverified point location",TRUE
+"Hortus Botanicus Leiden","The Netherlands",52.1560031,4.4839417,"Unverified point location",TRUE
+"Rotterdam Zoo","The Netherlands",51.9266946,4.4516482,"Unverified point location",TRUE
+"Bangor University Treborth Botanic Garden","United Kingdom",53.2173411,-4.1715886,"Unverified point location",TRUE
+"Cambridge University Botanic Garden","United Kingdom",52.193415,0.1280912,"Unverified point location",TRUE
+"Chester Zoo","United Kingdom",53.2262734,-2.8853096,"Unverified point location",TRUE
+"Glasgow Botanic Gardens","United Kingdom",55.879886,-4.2920191,"Unverified point location",TRUE
+"Oxford Botanic Garden and Arboretum","United Kingdom",51.75069,-1.2474817,"Unverified point location",TRUE
+"Royal Botanic Gardens, Edinburgh","United Kingdom",55.9652854,-3.2088592,"Unverified point location",TRUE
+"Royal Botanic Gardens, Kew","United Kingdom",51.4832965,-0.2930675,"Unverified point location",TRUE
+"Atlanta Botanical Garden","United States",33.7910822,-84.3732295,"Unverified point location",TRUE
+"Brooklyn Botanic Garden","United States",40.6676619,-73.9636261,"Unverified point location",TRUE
+"Chicago Botanic Garden","United States",42.1525176,-87.7860781,"Unverified point location",TRUE
+"Conservatory of Flowers","United States",37.7726071,-122.4602276,"Unverified point location",TRUE
+"Denver Botanic Gardens","United States",39.7320369,-104.9616402,"Unverified point location",TRUE
+"Duke Gardens","United States",36.00234,-78.93731,"Campus-level; collection facility unconfirmed",TRUE
+"Eastern Connecticut University","United States",41.7195,-72.2175,"Campus-level",FALSE
+"Frederik Meijer Gardens & Sculpture Park","United States",42.9800224,-85.5856202,"Unverified point location",TRUE
+"Garfield Park Conservatory","United States",41.886827,-87.7185852,"Unverified point location",TRUE
+"Greater Des Moines Botanical Garden","United States",41.5967526,-93.6139687,"Unverified point location",TRUE
+"Gustavus Adolphus College","United States",44.3241873,-93.9714681,"Unverified point location",TRUE
+"Lewis Ginter Botanical Garden","United States",37.6205237,-77.4707077,"Unverified point location",TRUE
+"Lincoln Park Conservatory","United States",41.9244127,-87.6348029,"Unverified point location",TRUE
+"Marie Selby Botanical Gardens","United States",27.3266302,-82.5400116,"Unverified point location",TRUE
+"Mercer Botanic Gardens","United States",30.0357701,-95.3894483,"Unverified point location",TRUE
+"Missouri Botanical Garden","United States",38.6133951,-90.2593825,"Unverified point location",TRUE
+"Morris County Park Commission","United States",40.8022971,-74.4533105,"Unverified point location",TRUE
+"National Tropical Botanical Garden","United States",21.9088926,-159.5116016,"Proxy site verified; collection location unconfirmed",FALSE
+"New York Botanical Garden","United States",40.8622431,-73.8771541,"Unverified point location",TRUE
+"Norfolk Botanic Garden","United States",36.905088,-76.2001661,"Unverified point location",TRUE
+"Ohio State University","United States",39.9964934,-83.0157404,"Unverified point location",TRUE
+"San Diego Zoo Wildlife Alliance","United States",32.7359874,-117.1506542,"Unverified point location",TRUE
+"Smith College, Botanic Gardens of","United States",42.3189684,-72.6399966,"Unverified point location",TRUE
+"Taylor University","United States",40.4560812,-85.5011884,"Unverified point location",TRUE
+"The Huntington Library, Art Museum, and Botanical Gardens","United States",34.1281951,-118.1146432,"Unverified point location",TRUE
+"Tucson Botanical Gardens","United States",32.248394,-110.9086146,"Unverified point location",TRUE
+"United States Botanic Garden","United States",38.8883395,-77.0132179,"Unverified point location",TRUE
+"University of California Berkeley","United States",37.8756677,-122.2392413,"Unverified point location",TRUE
+"University of California Santa Barbara","United States",34.4125,-119.8481,"Campus-level",TRUE
+"University of Connecticut","United States",41.8104223,-72.2559941,"Unverified point location",TRUE
+"University of Hawaii Harold L. Lyon Arboretum","United States",21.3333815,-157.8033873,"Unverified point location",TRUE
+"University of Minnesota","United States",44.987882,-93.1809945,"Approximate - site verification needed",TRUE
+"University of Washington Biology Greenhouse","United States",47.6520671,-122.3097072,"Approximate - site verification needed",TRUE
+"University of Wisconsin-Madison Botany Garden and Greenhouse","United States",43.0741981,-89.4038099,"Unverified point location",TRUE
+"Washington State University","United States",46.7337716,-117.1498035,"Unverified point location",TRUE
