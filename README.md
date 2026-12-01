@@ -1,7 +1,7 @@
 This repository contains figure reproduction code, aggregated plotting datasets, geographic data, and supplementary species-level data associated with the manuscript submitted to the _American Journal of Botany_.
 
 Olivia G. Murrell
-omurrell.research@proton.me
+email: omurrell.research@proton.me
 
 ## Repository contents
 
